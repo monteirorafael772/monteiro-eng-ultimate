@@ -1,0 +1,3 @@
+{
+  "name":"Monteiro Eng Ultimate", "short_name":"Monteiro Eng", "start_url":"./", "display":"standalone", "background_color":"#07101d", "theme_color":"#08111f", "lang":"pt-BR", "description":"Painel de engenharia e telemetria para F1 26.", "icons":[{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

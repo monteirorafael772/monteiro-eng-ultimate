@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="Engenheiro virtual de corrida para F1 26.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Monteiro Eng Ultimate</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">ME<span>+</span></div>
+        <div><strong>MONTEIRO ENG</strong><small>ULTIMATE · RACE ENGINEERING</small></div>
+      </div>
+      <button id="installBtn" class="outline small" hidden>Instalar app</button>
+    </header>
+
+    <section class="hero panel">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> RACE CONTROL · F1 26</div>
+        <h1>Seu engenheiro.<br><em>Sua corrida.</em></h1>
+        <p>Acerto, estratégia e análise em um único painel.</p>
+        <div class="hero-actions">
+          <button class="primary" data-go="engineer">Abrir engenharia <span>↗</span></button>
+          <span class="live-state"><b></b> PAINEL PRONTO</span>
+        </div>
+      </div>
+      <div class="hero-graphic" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="car-shape"><span></span></div>
+        <div class="graphic-label">TELEMETRY<br><b>01 / 26</b></div>
+      </div>
+    </section>
+
+    <section class="quick-grid">
+      <article class="metric panel"><span>CARRO</span><strong id="carMetric">Alpine</strong><small>Equipe selecionada</small></article>
+      <article class="metric panel"><span>PRIORIDADE</span><strong>Velocidade</strong><small>Com estabilidade</small></article>
+      <article class="metric panel"><span>CONEXÃO</span><strong id="connectionMetric">Aguardando</strong><small id="connectionDetail">Ponte local não conectada</small></article>
+    </section>
+
+    <section class="live-grid" aria-label="Dados ao vivo">
+      <article class="live-card panel"><span>VELOCIDADE</span><strong id="liveSpeed">— <small>km/h</small></strong><div class="meter"><i id="speedMeter"></i></div></article>
+      <article class="live-card panel"><span>ACELERADOR</span><strong id="liveThrottle">—<small>%</small></strong><div class="meter"><i id="throttleMeter"></i></div></article>
+      <article class="live-card panel"><span>FREIO</span><strong id="liveBrake">—<small>%</small></strong><div class="meter"><i id="brakeMeter"></i></div></article>
+      <article class="live-card panel"><span>MARCHA / RPM</span><strong id="liveGear">— <small>/ — rpm</small></strong><div class="meter"><i id="rpmMeter"></i></div></article>
+    </section>
+
+    <nav class="tabs" aria-label="Navegação principal">
+      <button class="tab active" data-tab="engineer">Engenheiro</button>
+      <button class="tab" data-tab="setup">Acerto do carro</button>
+      <button class="tab" data-tab="telemetry">Telemetria</button>
+      <button class="tab" data-tab="strategy">Estratégia</button>
+    </nav>
+
+    <main>
+      <section id="engineer" class="view active">
+        <div class="section-head"><div><div class="eyebrow">RACE ENGINEER</div><h2>Central de comando</h2></div><span class="pill">MODO UNIVERSAL</span></div>
+        <div class="panel form-panel">
+          <div class="field-grid">
+            <label>Equipe<select id="team"><option>Alpine</option><option>Ferrari</option><option>McLaren</option><option>Mercedes</option><option>Red Bull</option><option>Williams</option><option>Audi</option><option>Aston Martin</option><option>Haas</option><option>Racing Bulls</option></select></label>
+            <label>Pista<input id="track" placeholder="Ex.: Silverstone" value="Silverstone"></label>
+            <label>Dificuldade IA<input id="ai" type="number" min="0" max="110" value="85"></label>
+            <label>Distância (voltas)<input id="laps" type="number" min="1" max="100" value="20"></label>
+            <label>Condição<select id="weather"><option>Seco</option><option>Chuva leve</option><option>Chuva forte</option><option>Variável</option></select></label>
+            <label>Prioridade<select id="priority"><option>Máxima velocidade</option><option>Velocidade + estabilidade</option><option>Estabilidade</option><option>Preservar pneus</option></select></label>
+          </div>
+          <div class="toggle-row"><div><b>Controle de tração</b><small>Assistência usada no jogo</small></div><select id="traction"><option>Completo</option><option>Médio</option><option>Desligado</option></select></div>
+          <button id="saveProfile" class="primary full">Salvar configuração da sessão</button>
+        </div>
+        <div class="panel engineer-card">
+          <div class="engineer-head"><div class="avatar">ME</div><div><b>Engenheiro Monteiro</b><small>Assistente de corrida · Português (Brasil)</small></div><span class="status-dot"></span></div>
+          <p id="engineerMessage">Engenharia pronta. Informe a pista e os dados da sessão para receber recomendações de acerto e estratégia.</p>
+          <div class="voice-row"><label class="switch-label"><input id="voiceEnabled" type="checkbox" checked> Voz do engenheiro</label><button id="speakBtn" class="outline">▶ Ouvir mensagem</button></div>
+          <div class="voice-note">A voz usa a síntese de fala disponível no Android/navegador. A disponibilidade de voz masculina depende das vozes instaladas no aparelho.</div>
+        </div>
+      </section>
+
+      <section id="setup" class="view">
+        <div class="section-head"><div><div class="eyebrow">CAR SETUP LAB</div><h2>Assistente de acerto</h2></div><span class="pill">BASE AJUSTÁVEL</span></div>
+        <div class="notice">Use a recomendação como ponto de partida. O comportamento do carro e as opções disponíveis podem variar conforme a pista e a versão do jogo.</div>
+        <div class="panel form-panel">
+          <div class="field-grid">
+            <label>Comportamento atual<select id="handling"><option>Perde velocidade nas retas</option><option>Saída de curva instável</option><option>Frente não aponta (subesterço)</option><option>Traseira escapa (sobresterço)</option><option>Pneus aquecem demais</option><option>Carro equilibrado</option></select></label>
+            <label>Principal objetivo<select id="setupGoal"><option>Mais velocidade de reta</option><option>Mais estabilidade</option><option>Mais rotação em curva</option><option>Melhor tração na saída</option><option>Equilíbrio geral</option></select></label>
+          </div>
+          <button id="generateSetup" class="primary full">Analisar e sugerir ajustes</button>
+          <div id="setupOutput" class="result-box"><span class="result-kicker">RECOMENDAÇÃO DO ENGENHEIRO</span><p>Selecione o comportamento do carro e gere uma análise.</p></div><div class="panel chart-panel"><h3>Mapa de prioridades do acerto</h3><canvas id="setupRadar" height="230" aria-label="Gráfico de prioridades do acerto"></canvas><p class="chart-caption">Visual de referência calculado a partir do objetivo escolhido; não representa telemetria medida.</p></div>
+        </div>
+        <div class="panel mini-panel"><h3>Como aplicar</h3><ol><li>Faça uma alteração por vez.</li><li>Teste em voltas consistentes.</li><li>Compare tempo, desgaste e temperatura.</li><li>Volte atrás se a mudança piorar o equilíbrio.</li></ol></div>
+      </section>
+
+      <section id="telemetry" class="view">
+        <div class="section-head"><div><div class="eyebrow">DATA & PERFORMANCE</div><h2>Telemetria e voltas</h2></div><span class="pill amber">ENTRADA MANUAL</span></div>
+        <div class="notice warning">A conexão automática por Wi‑Fi com o Xbox ainda depende de uma ponte local e de confirmação do protocolo de telemetria do F1 26. Esta versão não finge receber dados ao vivo.</div>
+        <div class="panel form-panel bridge-panel">
+          <h3>Conexão com o Xbox</h3>
+          <div class="field-grid"><label>Endereço da ponte no Android<input id="bridgeAddress" value="127.0.0.1" placeholder="Ex.: 192.168.0.20"></label><label>Porta WebSocket<input id="bridgePort" type="number" value="8765"></label></div>
+          <div class="bridge-actions"><button id="connectBridge" class="primary">Conectar telemetria</button><button id="disconnectBridge" class="outline">Desconectar</button></div>
+          <p id="bridgeStatus" class="chart-caption">Sem conexão. A ponte Android precisa estar aberta e o Xbox configurado para UDP.</p>
+        </div>
+        <div class="panel chart-panel"><div class="table-title"><h3>Ritmo da sessão</h3><span class="pill">DADOS REGISTRADOS</span></div><canvas id="paceChart" height="220" aria-label="Gráfico de tempos por volta"></canvas><div class="chart-legend"><span><i></i> Tempo de volta</span><span id="paceSummary">Aguardando voltas</span></div></div>
+        <div class="panel form-panel">
+          <h3>Registrar uma volta</h3>
+          <div class="field-grid">
+            <label>Volta<input id="lapNumber" type="number" min="1" value="1"></label>
+            <label>Tempo (mm:ss.mmm)<input id="lapTime" placeholder="1:28.450"></label>
+            <label>Velocidade máxima (km/h)<input id="topSpeed" type="number" placeholder="Ex.: 315"></label>
+            <label>Desgaste dianteiro (%)<input id="frontWear" type="number" min="0" max="100" placeholder="Ex.: 18"></label>
+            <label>Desgaste traseiro (%)<input id="rearWear" type="number" min="0" max="100" placeholder="Ex.: 22"></label>
+            <label>Combustível restante (voltas)<input id="fuel" type="number" step="0.1" placeholder="Ex.: 8.5"></label>
+          </div>
+          <label class="wide-label">Observações<textarea id="lapNotes" rows="2" placeholder="Ex.: perdi a traseira na saída da curva 7"></textarea></label>
+          <button id="addLap" class="primary full">Salvar volta</button>
+        </div>
+        <div class="panel table-panel"><div class="table-title"><h3>Histórico da sessão</h3><div><button id="exportLaps" class="text-button">Exportar CSV</button> <button id="clearLaps" class="text-button">Limpar</button></div></div><div id="lapList" class="empty-state">Nenhuma volta registrada nesta sessão.</div></div>
+      </section>
+
+      <section id="strategy" class="view">
+        <div class="section-head"><div><div class="eyebrow">RACE STRATEGY</div><h2>Estratégia de corrida</h2></div><span class="pill">PLANEJAMENTO</span></div>
+        <div class="panel form-panel">
+          <div class="field-grid">
+            <label>Voltas da corrida<input id="strategyLaps" type="number" min="1" value="20"></label>
+            <label>Composto inicial<select id="compound"><option>Médio</option><option>Macio</option><option>Duro</option><option>Intermediário</option><option>Chuva forte</option></select></label>
+            <label>Desgaste estimado<select id="wearRate"><option value="normal">Normal</option><option value="high">Alto</option><option value="low">Baixo</option></select></label>
+            <label>Clima<select id="strategyWeather"><option>Seco</option><option>Variável</option><option>Chuva</option></select></label>
+          </div>
+          <button id="generateStrategy" class="primary full">Calcular plano-base</button>
+          <div id="strategyOutput" class="result-box"><span class="result-kicker">PLANO DE CORRIDA</span><p>Configure a distância e gere um plano-base. Confirme sempre com o desgaste real.</p></div><div class="chart-panel"><h3>Distribuição estimada dos stints</h3><canvas id="stintChart" height="180" aria-label="Gráfico de stints"></canvas><p class="chart-caption">Estimativa orientativa; não considera automaticamente safety car, tráfego ou simulação real de desgaste.</p></div>
+        </div>
+        <div class="panel mini-panel"><h3>Durante a corrida</h3><p>Registre combustível, desgaste e tempos de volta na aba Telemetria. O engenheiro usa esses dados para orientar a próxima decisão.</p></div>
+      </section>
+    </main>
+
+    <footer><span>MONTEIRO ENG ULTIMATE</span><span>BUILD 1.0.0 · PWA + BRIDGE</span></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
