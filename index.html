@@ -44,7 +44,32 @@
     </section>
 
     <section class="live-grid" aria-label="Dados ao vivo">
-      <article class="live-card panel"><span>VELOCIDADE</span><strong id="liveSpeed">— <small>km/h</small></strong><div class="meter"><i id="speedMeter"></i></div></article>
+   <section class="race-control panel">
+  <div class="table-title">
+    <div>
+      <div class="eyebrow">LIVE RACE CONTROL</div>
+      <h2>Central de corrida</h2>
+    </div>
+    <span id="raceDataStatus" class="pill amber">AGUARDANDO DADOS</span>
+  </div>
+
+  <div class="race-stats">
+    <article><span>POSIÇÃO</span><strong id="racePosition">—</strong></article>
+    <article><span>À FRENTE</span><strong id="gapAhead">—</strong></article>
+    <article><span>ATRÁS</span><strong id="gapBehind">—</strong></article>
+    <article><span>ERS</span><strong id="ersValue">—</strong></article>
+    <article><span>COMBUSTÍVEL</span><strong id="fuelValue">—</strong></article>
+    <article><span>PNEUS</span><strong id="tyreValue">—</strong></article>
+  </div>
+
+  <div class="table-panel">
+    <h3>Classificação dos pilotos</h3>
+    <div class="driver-table" id="driverStandings">
+      <p class="empty-state">Aguardando classificação enviada pela telemetria.</p>
+    </div>
+  </div>
+</section>
+   <article class="live-card panel"><span>VELOCIDADE</span><strong id="liveSpeed">— <small>km/h</small></strong><div class="meter"><i id="speedMeter"></i></div></article>
       <article class="live-card panel"><span>ACELERADOR</span><strong id="liveThrottle">—<small>%</small></strong><div class="meter"><i id="throttleMeter"></i></div></article>
       <article class="live-card panel"><span>FREIO</span><strong id="liveBrake">—<small>%</small></strong><div class="meter"><i id="brakeMeter"></i></div></article>
       <article class="live-card panel"><span>MARCHA / RPM</span><strong id="liveGear">— <small>/ — rpm</small></strong><div class="meter"><i id="rpmMeter"></i></div></article>
