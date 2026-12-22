@@ -34,9 +34,88 @@ $('generateStrategy').addEventListener('click',strategy);
 function drawStints(){const o=canvasSetup('stintChart');if(!o)return;const {ctx,w,h}=o,parts=state.stint;if(!parts.length){ctx.fillStyle='#8fa2b8';ctx.font='12px system-ui';ctx.fillText('Calcule um plano para visualizar os stints.',12,h/2);return;}const gap=8,total=w-32,bw=(total-gap*(parts.length-1))/parts.length;let x=16;parts.forEach((v,i)=>{ctx.fillStyle=i%2?'#8ddbd5':'#45d6e8';ctx.fillRect(x,35,bw,45);ctx.fillStyle='#06131d';ctx.font='bold 12px system-ui';ctx.fillText(`${v} voltas`,x+8,62);ctx.fillStyle='#a9bbce';ctx.font='10px system-ui';ctx.fillText(i===parts.length-1?'Stint final':`Stint ${i+1}`,x,100);x+=bw+gap;});}
 function setLive(d){state.live=d;const speed=Number(d.speed)||0,th=clamp(Number(d.throttle)||0,0,1),br=clamp(Number(d.brake)||0,0,1),rpm=Number(d.rpm)||0;$('liveSpeed').innerHTML=`${Math.round(speed)} <small>km/h</small>`;$('liveThrottle').innerHTML=`${Math.round(th*100)}<small>%</small>`;$('liveBrake').innerHTML=`${Math.round(br*100)}<small>%</small>`;$('liveGear').innerHTML=`${escapeHTML(d.gear??'—')} <small>/ ${Math.round(rpm)} rpm</small>`;$('speedMeter').style.width=clamp(speed/360*100,0,100)+'%';$('throttleMeter').style.width=th*100+'%';$('brakeMeter').style.width=br*100+'%';$('rpmMeter').style.width=clamp(rpm/15000*100,0,100)+'%';$('connectionMetric').textContent='Conectado';$('connectionDetail').textContent='Recebendo pacotes UDP';if(d.position)$('engineerMessage').textContent=`Telemetria recebida: ${Math.round(speed)} km/h, marcha ${d.gear}, ${Math.round(th*100)}% de acelerador e ${Math.round(br*100)}% de freio.`;const now=Date.now();if($('voiceEnabled').checked&&now-state.lastSpeak>45000&&speed>0){state.lastSpeak=now;speak(`Telemetria ativa. ${Math.round(speed)} quilômetros por hora. Marcha ${d.gear}.`);}}
 function connectBridge(){const host=$('bridgeAddress').value.trim()||'127.0.0.1',port=clamp(Number($('bridgePort').value)||8765,1,65535);try{if(state.ws)state.ws.close();const ws=new WebSocket(`ws://${host}:${port}`);state.ws=ws;$('bridgeStatus').textContent='Tentando conectar à ponte Android…';ws.onopen=()=>{$('bridgeStatus').textContent='Conectado. Aguardando pacotes de telemetria do jogo.';$('connectionMetric').textContent='Ponte ativa';};ws.onmessage=e=>{try{const d=JSON.parse(e.data)if (d.type === 'telemetry' || d.type === 'race') {
-  setLive(d);
-};}catch{}};ws.onerror=()=>{$('bridgeStatus').textContent='Não foi possível conectar. Confira se a ponte Android está aberta e na mesma rede.';};ws.onclose=()=>{if(state.ws===ws){$('connectionMetric').textContent='Desconectado';$('connectionDetail').textContent='Ponte não conectada';}};}catch(e){$('bridgeStatus').textContent='Falha ao iniciar conexão: '+e.message;}}
-$('connectBridge').addEventListener('click',connectBridge);$('disconnectBridge').addEventListener('click',()=>{if(state.ws)state.ws.close();state.ws=null;$('bridgeStatus').textContent='Conexão encerrada manualmente.';});
+  function renderRaceData(d) {
+  const position = d.position;
+  const ahead = d.gapAhead;
+  const behind = d.gapBehind;
+
+  $('racePosition').textContent =
+    Number.isFinite(Number(position)) ? `${position}º` : '—';
+
+  $('gapAhead').textContent =
+    ahead != null ? `${ahead} s` : '—';
+
+  $('gapBehind').textContent =
+    behind != null ? `${behind} s` : '—';
+
+  $('ersValue').textContent =
+    d.ers != null ? `${Math.round(Number(d.ers))}%` : '—';
+
+  $('fuelValue').textContent =
+    d.fuel != null ? `${Number(d.fuel).toFixed(1)} kg` : '—';
+
+  $('tyreValue').textContent =
+    d.tyreWear != null ? `${Math.round(Number(d.tyreWear))}%` : '—';
+
+  const drivers = Array.isArray(d.drivers) ? d.drivers : [];
+
+  $('driverStandings').innerHTML = drivers.length
+    ? drivers
+        .slice()
+        .sort((a, b) => Number(a.position) - Number(b.position))
+        .map(p => `
+          <div class="driver-row">
+            <b>${escapeHTML(p.position ?? '—')}</b>
+            <span>${escapeHTML(p.name ?? 'Piloto')}</span>
+            <span>${escapeHTML(p.team ?? '—')}</span>
+            <strong>${p.gap != null ? escapeHTML(p.gap) + ' s' : '—'}</strong>
+          </div>
+        `).join('')
+    : '<p class="empty-state">Aguardando dados dos participantes.</p>';
+
+  $('raceDataStatus').textContent =
+    drivers.length ? 'CLASSIFICAÇÃO RECEBIDA' : 'DADOS PARCIAIS';
+}
+
+function setLive(d) {
+  state.live = d;
+
+  const speed = Number(d.speed) || 0;
+  const th = clamp(Number(d.throttle) || 0, 0, 1);
+  const br = clamp(Number(d.brake) || 0, 0, 1);
+  const rpm = Number(d.rpm) || 0;
+
+  $('liveSpeed').innerHTML =
+    `${Math.round(speed)} <small>km/h</small>`;
+
+  $('liveThrottle').innerHTML =
+    `${Math.round(th * 100)}<small>%</small>`;
+
+  $('liveBrake').innerHTML =
+    `${Math.round(br * 100)}<small>%</small>`;
+
+  $('liveGear').innerHTML =
+    `${escapeHTML(d.gear ?? '—')} <small>/ ${Math.round(rpm)} rpm</small>`;
+
+  $('speedMeter').style.width = clamp(speed / 360 * 100, 0, 100) + '%';
+  $('throttleMeter').style.width = th * 100 + '%';
+  $('brakeMeter').style.width = br * 100 + '%';
+  $('rpmMeter').style.width = clamp(rpm / 15000 * 100, 0, 100) + '%';
+
+  $('connectionMetric').textContent = 'Conectado';
+  $('connectionDetail').textContent = 'Recebendo telemetria';
+
+  renderRaceData(d);
+
+  if (speed > 0 && $('voiceEnabled').checked) {
+    const now = Date.now();
+
+    if (now - state.lastSpeak > 45000) {
+      state.lastSpeak = now;
+      speak(`Telemetria ativa. ${Math.round(speed)} quilômetros por hora. Marcha ${d.gear ?? 'não informada'}.`);
+    }
+  }
+}
 function loadProfile(){if(state.profile.team){for(const[k,v]of Object.entries(state.profile)){if($(k))$(k).value=v;}$('carMetric').textContent=state.profile.team;engineerMessage(`Perfil restaurado: ${state.profile.team} · ${state.profile.track}. Engenheiro pronto.`);}}
 loadProfile();renderLaps();drawRadar();drawStints();
 let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false;});$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').hidden=true;});
